@@ -2,103 +2,147 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ASTFOLT Simulator</title>
+<title>ASTFOLT – C-Brick Simulator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
 body {
   font-family: Arial, sans-serif;
-  background:#e6f0ff;
+  background:#eef3f8;
   margin:0;
-  padding:10px;
+  padding:12px;
 }
+
 .brick {
-  border:3px solid #333;
+  border:2px solid #333;
   padding:10px;
-  margin-bottom:10px;
   background:#fff;
 }
-.ru { font-size:18px; }
-.en { font-size:20px; }
-.trans { font-size:14px; color:#555; }
 
-.verb { font-weight:bold; color:green; }
+.ru { font-size:16px; margin-bottom:6px; }
+.en { font-size:18px; font-weight:bold; }
+.ph { font-size:14px; color:#555; }
 
 .anchor {
-  margin:10px 0;
+  margin:12px 0;
   text-align:center;
 }
+
 .anchor img {
   max-width:100%;
-  border-radius:10px;
+  border-radius:12px;
 }
 
 .controls {
   display:flex;
-  justify-content:space-around;
-  margin:10px 0;
-}
-button {
-  font-size:20px;
-  padding:10px;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:10px;
 }
 
-input {
-  width:100%;
+.center-controls {
+  display:flex;
+  gap:10px;
+}
+
+button {
   font-size:18px;
-  padding:8px;
+  padding:10px 14px;
+}
+
+#result {
+  margin-top:8px;
+  font-size:14px;
+  min-height:20px;
 }
 </style>
 </head>
 
 <body>
 
-<div class="brick">
-  <div class="ru">Я живу здесь уже три года.</div>
-  <div class="en">
-    I <span class="verb">have lived</span> here for three years.
-  </div>
-  <div class="trans">
-    I [aɪ] have [hæv] lived [lɪvd] here [hɪə] for [fɔː] three [θriː] years [jɪəz]
-  </div>
-</div>
-
-<div class="anchor">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Clock_face.png/600px-Clock_face.png">
-</div>
-
-<div class="controls">
-  <button onclick="speak(1)">🔊</button>
-  <button onclick="startRec()">🎤</button>
-  <button onclick="speak(0.4)">🐢</button>
-</div>
-
-<input id="speechText" placeholder="Say the sentence or type here…">
+<div id="app"></div>
 
 <script>
-let synth = window.speechSynthesis;
+const bricks = [
+  {
+    ru: "Я уже сделал это.",
+    en: "I have already done it.",
+    ph: "/aɪ hæv ɔːlˈrɛdi dʌn ɪt/",
+    img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+  },
+  {
+    ru: "Я сделал это вчера.",
+    en: "I did it yesterday.",
+    ph: "/aɪ dɪd ɪt ˈjɛstərdeɪ/",
+    img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e"
+  }
+];
 
-function speak(rate){
-  let u = new SpeechSynthesisUtterance(
-    "I have lived here for three years"
-  );
+let index = 0;
+
+function render() {
+  const b = bricks[index];
+  document.getElementById("app").innerHTML = `
+    <div class="brick">
+      <div class="ru">${b.ru}</div>
+      <div class="en">${b.en}</div>
+      <div class="ph">${b.ph}</div>
+    </div>
+
+    <div class="anchor">
+      <img src="${b.img}">
+    </div>
+
+    <div class="controls">
+      <button onclick="prev()">⬅️</button>
+
+      <div class="center-controls">
+        <button onclick="speak(1)">🔊</button>
+        <button onclick="speak(0.5)">🐢</button>
+        <button onclick="listen()">🎤</button>
+      </div>
+
+      <button onclick="next()">➡️</button>
+    </div>
+
+    <div id="result"></div>
+  `;
+}
+
+function speak(rate) {
+  let u = new SpeechSynthesisUtterance(bricks[index].en);
   u.lang = "en-US";
   u.rate = rate;
-  synth.speak(u);
+  speechSynthesis.speak(u);
 }
 
-function startRec(){
-  if (!('webkitSpeechRecognition' in window)) {
-    alert("Speech recognition not supported");
-    return;
-  }
-  let rec = new webkitSpeechRecognition();
+function listen() {
+  const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
   rec.lang = "en-US";
+
   rec.onresult = e => {
-    document.getElementById("speechText").value =
-      e.results[0][0].transcript;
+    document.getElementById("result").textContent =
+      "You said: " + e.results[0][0].transcript;
   };
+
+  rec.onerror = () => {
+    document.getElementById("result").textContent = "Microphone error";
+  };
+
   rec.start();
 }
+
+function next() {
+  if (index < bricks.length - 1) index++;
+  render();
+}
+
+function prev() {
+  if (index > 0) index--;
+  render();
+}
+
+render();
 </script>
 
 </body>

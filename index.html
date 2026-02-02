@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASTFOLT Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#e6f0ff;
+  margin:0;
+  padding:10px;
+}
+.brick {
+  border:3px solid #333;
+  padding:10px;
+  margin-bottom:10px;
+  background:#fff;
+}
+.ru { font-size:18px; }
+.en { font-size:20px; }
+.trans { font-size:14px; color:#555; }
+
+.verb { font-weight:bold; color:green; }
+
+.anchor {
+  margin:10px 0;
+  text-align:center;
+}
+.anchor img {
+  max-width:100%;
+  border-radius:10px;
+}
+
+.controls {
+  display:flex;
+  justify-content:space-around;
+  margin:10px 0;
+}
+button {
+  font-size:20px;
+  padding:10px;
+}
+
+input {
+  width:100%;
+  font-size:18px;
+  padding:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="brick">
+  <div class="ru">Я живу здесь уже три года.</div>
+  <div class="en">
+    I <span class="verb">have lived</span> here for three years.
+  </div>
+  <div class="trans">
+    I [aɪ] have [hæv] lived [lɪvd] here [hɪə] for [fɔː] three [θriː] years [jɪəz]
+  </div>
+</div>
+
+<div class="anchor">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Clock_face.png/600px-Clock_face.png">
+</div>
+
+<div class="controls">
+  <button onclick="speak(1)">🔊</button>
+  <button onclick="startRec()">🎤</button>
+  <button onclick="speak(0.4)">🐢</button>
+</div>
+
+<input id="speechText" placeholder="Say the sentence or type here…">
+
+<script>
+let synth = window.speechSynthesis;
+
+function speak(rate){
+  let u = new SpeechSynthesisUtterance(
+    "I have lived here for three years"
+  );
+  u.lang = "en-US";
+  u.rate = rate;
+  synth.speak(u);
+}
+
+function startRec(){
+  if (!('webkitSpeechRecognition' in window)) {
+    alert("Speech recognition not supported");
+    return;
+  }
+  let rec = new webkitSpeechRecognition();
+  rec.lang = "en-US";
+  rec.onresult = e => {
+    document.getElementById("speechText").value =
+      e.results[0][0].transcript;
+  };
+  rec.start();
+}
+</script>
+
+</body>
+</html>
